@@ -1,0 +1,22 @@
+# Stella
+
+ARK: Survival Ascended 専用サーバーの設定と運用を支援する Windows アプリ。初版の方針は [技術選定とアーキテクチャ案](docs/architecture.md) を参照。
+
+## Windows x64 の開発環境
+
+1. Visual Studio Installer で、このリポジトリの `.vsconfig` をインポートする。Build Tools 2022 単体で MSVC、Windows SDK、CMake がそろう。Visual Studio 2022 が導入済みの場合は、そのインストールに構成を適用できる。[構成ファイルをインポートする方法](https://learn.microsoft.com/visualstudio/install/import-export-installation-configurations)
+2. [公式インストーラー](https://rust-lang.org/tools/install/)で rustup をインストールする。
+3. スタートメニューから **Developer PowerShell for VS 2022** を開き、Stella のルートで以下を実行する。`rustup show` の初回実行時に、`rust-toolchain.toml` に従って stable の MSVC ツールチェーンと rustfmt、Clippy がそろう。
+
+   ```powershell
+   rustup show
+   rustc -vV
+   cargo --version
+   cmake --version
+   ```
+
+`rustc -vV` の `host` が `x86_64-pc-windows-msvc` で、Rust が 1.100 以上なら GPUI Kit の Rust 要件を満たす。古い stable が選択されている場合は `rustup update stable-x86_64-pc-windows-msvc` で更新する。[GPUI Kit の導入要件](https://gpui-kit.com/docs/installation/)
+
+## アプリの依存クレート
+
+現在は設計段階で、アプリの `Cargo.toml` と `Cargo.lock` はまだない。Cargo パッケージを追加したら、依存クレートを `Cargo.toml` に記載し、解決結果の `Cargo.lock` をコミットする。開発環境では `cargo build --locked` を実行すると、Cargo が不足している依存クレートを取得してビルドする。
