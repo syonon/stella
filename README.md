@@ -17,6 +17,15 @@ ARK: Survival Ascended 専用サーバーの設定と運用を支援する Windo
 
 `rustc -vV` の `host` が `x86_64-pc-windows-msvc` で、Rust が 1.100 以上なら GPUI Kit の Rust 要件を満たす。古い stable が選択されている場合は `rustup update stable-x86_64-pc-windows-msvc` で更新する。[GPUI Kit の導入要件](https://gpui-kit.com/docs/installation/)
 
-## アプリの依存クレート
+## ビルドと検証
 
-現在は設計段階で、アプリの `Cargo.toml` と `Cargo.lock` はまだない。Cargo パッケージを追加したら、依存クレートを `Cargo.toml` に記載し、解決結果の `Cargo.lock` をコミットする。開発環境では `cargo build --locked` を実行すると、Cargo が不足している依存クレートを取得してビルドする。
+リポジトリのルートで以下を実行する。GitHub Actions の Windows CI でも同じコマンドを実行する。
+
+```powershell
+cargo build --locked
+cargo test --locked
+cargo fmt --all -- --check
+cargo clippy --locked --all-targets -- -D warnings
+```
+
+依存クレートを変更した場合は、Cargo が更新した `Cargo.lock` を `Cargo.toml` と一緒にコミットする。

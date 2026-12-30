@@ -2,3 +2,4 @@
 /.agents/skills/pstack/
 /.agents/pstack-models.md
 /.claude/skills/technical-writing/
+/target/
