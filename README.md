@@ -29,11 +29,3 @@ cargo clippy --locked --all-targets -- -D warnings
 ```
 
 依存クレートを変更した場合は、Cargo が更新した `Cargo.lock` を `Cargo.toml` と一緒にコミットする。
-
-## 日本語設定フォームの試作
-
-`cargo run --locked` で設定フォームを開く。保存した値は試作画面を閉じるまで保持される。
-
-1. Microsoft IME をひらがな入力に切り替え、セッション名欄に「しんりん」と入力する。Space で変換候補を表示し、Enter で確定しても「最後に保存した設定」が変わらないことを確認する。
-2. 確定した文字列を選択し、Microsoft IME の「変換」キーで再変換する。候補が表示され、選んだ候補で文字列が置き換わることを確認する。[Microsoft IME のキー操作](https://support.microsoft.com/ja-jp/windows/hardware/input-devices/microsoft-japanese-ime)
-3. セッション名欄に「星空サーバー」を Ctrl+V で貼り付ける。「保存」を押し、貼り付けた文字列が「最後に保存した設定」に表示されることを確認する。
