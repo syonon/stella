@@ -7,8 +7,47 @@ param(
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 
+function Resolve-DefaultAgentStackPath([string]$ScriptRoot) {
+    $siblingPath = Join-Path $ScriptRoot '..\agent-stack'
+    if (Test-Path -LiteralPath $siblingPath -PathType Container) {
+        return $siblingPath
+    }
+
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $commonDirLines = @(& git -C $ScriptRoot rev-parse --git-common-dir 2>$null)
+        $gitExitCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previousPreference
+    }
+
+    $commonDir = if ($commonDirLines.Count -gt 0) { [string]$commonDirLines[0] } else { $null }
+    if ($gitExitCode -eq 0 -and $commonDir) {
+        $commonDir = $commonDir.Trim()
+        if (-not [IO.Path]::IsPathRooted($commonDir)) {
+            $commonDir = Join-Path $ScriptRoot $commonDir
+        }
+        $commonDir = [IO.Path]::GetFullPath($commonDir).TrimEnd('\', '/')
+        $repoRoot = if ((Split-Path -Leaf $commonDir) -ieq '.git') {
+            Split-Path -Parent $commonDir
+        } else {
+            $commonDir
+        }
+        $parentDir = Split-Path -Parent $repoRoot
+        if ($parentDir) {
+            $fallbackPath = Join-Path $parentDir 'agent-stack'
+            if (Test-Path -LiteralPath $fallbackPath -PathType Container) {
+                return $fallbackPath
+            }
+        }
+    }
+
+    return $siblingPath
+}
+
 if (-not $AgentStackPath) {
-    $AgentStackPath = Join-Path $PSScriptRoot '..\agent-stack'
+    $AgentStackPath = Resolve-DefaultAgentStackPath $PSScriptRoot
 }
 
 function Invoke-Git {
