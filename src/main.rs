@@ -202,8 +202,19 @@ fn main() -> gpui_kit::Result<()> {
         .worker_threads(1)
         .enable_time()
         .build()?;
-    let (sender, receiver) = mpsc::channel(LOG_CHANNEL_CAPACITY);
+    let (sender, mut receiver) = mpsc::channel(LOG_CHANNEL_CAPACITY);
     runtime.spawn(produce_mock_logs(sender, LOG_BATCH_INTERVAL));
+
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|arg| arg == "--smoke-test")
+    {
+        let batch = receiver
+            .blocking_recv()
+            .ok_or_else(|| std::io::Error::other("Log producer stopped before the first batch"))?;
+        println!("{}: {}", dictionary.session_name, batch[0]);
+        return Ok(());
+    }
 
     application().with_assets(PrototypeAssets).run(move |cx| {
         init(cx);

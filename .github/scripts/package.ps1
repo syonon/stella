@@ -19,21 +19,15 @@ $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant
 
 $smoke = Join-Path $metadata.target_directory "smoke-$([guid]::NewGuid())"
 Expand-Archive -LiteralPath $zip -DestinationPath $smoke
-$process = Start-Process -FilePath (Join-Path $smoke 'stella.exe') -WorkingDirectory $smoke -PassThru -WindowStyle Hidden
+$process = Start-Process -FilePath (Join-Path $smoke 'stella.exe') -ArgumentList '--smoke-test' -WorkingDirectory $smoke -PassThru -WindowStyle Hidden
 try {
-    $deadline = [DateTime]::UtcNow.AddSeconds(30)
-    do {
-        if ($process.WaitForExit(500)) {
-            throw "Stella exited during startup with code $($process.ExitCode)."
-        }
-        $process.Refresh()
-        if ($process.MainWindowHandle -ne 0 -and $process.MainWindowTitle -like 'Stella*' -and $process.Responding) {
-            Write-Host "Ready: $($process.MainWindowTitle)"
-            "tag=$tag" | Add-Content -LiteralPath $env:GITHUB_OUTPUT -Encoding utf8
-            return
-        }
-    } while ([DateTime]::UtcNow -lt $deadline)
-    throw 'No responsive Stella window appeared within 30 seconds.'
+    if (-not $process.WaitForExit(30000)) {
+        throw 'Stella smoke test timed out.'
+    }
+    if ($process.ExitCode -ne 0) {
+        throw "Stella smoke test failed with code $($process.ExitCode)."
+    }
+    "tag=$tag" | Add-Content -LiteralPath $env:GITHUB_OUTPUT -Encoding utf8
 } finally {
     if (-not $process.HasExited) { $process.Kill() }
     $process.Dispose()

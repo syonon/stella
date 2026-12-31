@@ -21,7 +21,7 @@ Windows x64 の標準ランナーは `cargo test --locked` とする。Rust 標�
 | `develop` へのマージ後 | 書式、テスト、Clippy。後続の開発 PR が使えるように依存関係をキャッシュする |
 | 夜間テスト | `develop` の書式、テスト、Clippy、通常ビルド、配布用 ZIP の作成と展開後の起動確認 |
 
-配布用のワークフローや `.github/scripts/` を変更した開発 PR では、[Package](../.github/workflows/package.yml) も実行し、ZIP から展開したアプリの起動を確認する。
+配布用のワークフローや `.github/scripts/` を変更した開発 PR では、[Package](../.github/workflows/package.yml) も実行する。配布用 ZIP の起動確認では、展開した `stella.exe --smoke-test` が設定辞書を読み込み、最初の模擬ログを受信して 30 秒以内に正常終了することを確認する。ウィンドウの表示と操作は Windows 実機で確認する。
 
 夜間テストは毎日 03:17（日本時間）に実行を予定している。直近の成功時と `develop` のコミット SHA が同じなら検証を省く。同じコミットを再検証する場合は GitHub Actions の夜間テストで **Run workflow** を選び、`develop` を指定する。手動実行では変更の有無にかかわらず検証する。
 
