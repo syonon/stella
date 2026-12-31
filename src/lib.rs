@@ -1,3 +1,5 @@
+pub mod mock_logs;
+
 use std::num::NonZeroU16;
 
 #[derive(Debug, PartialEq, Eq)]
