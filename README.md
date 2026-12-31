@@ -33,3 +33,14 @@ cargo clippy --locked --all-targets -- -D warnings
 ```
 
 依存クレートを変更した場合は、Cargo が更新した `Cargo.lock` を `Cargo.toml` と一緒にコミットする。
+
+### Windows Sandbox で配布版を試す
+
+Windows Sandbox を有効にした Windows x64 で、リポジトリのルートから実行する。
+
+```powershell
+cargo build --release --locked
+powershell -NoProfile -ExecutionPolicy RemoteSigned -File .\sandbox\prepare.ps1
+```
+
+生成された `sandbox\stella-test.wsb` を開き、Sandbox のデスクトップにある `Stella` フォルダーから `stella.exe` を起動する。
