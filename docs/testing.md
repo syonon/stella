@@ -12,7 +12,20 @@ Windows x64 の標準ランナーは `cargo test --locked` とする。Rust 標�
 
 ## Windows CI
 
-[既存ワークフロー](../.github/workflows/ci.yml) でビルド、テスト、書式、Clippy を実行する。ローカルの確認コマンドは [README](../README.md#ビルドと検証) を参照。
+[CI](../.github/workflows/ci.yml) の必須チェック名は `Windows x64`。ローカルの確認コマンドは [README](../README.md#ビルドと検証) を参照。
+
+| 対象 | 確認項目 |
+| --- | --- |
+| `develop` 宛ての PR | 書式、テスト、Clippy。ルートと `docs/` 以下の Markdown だけの変更なら、差分を判定して Rust の処理を省く |
+| `main` 宛ての PR | 書式、テスト、Clippy、通常ビルド。別の必須チェック `Release validation` で[リリース条件](release.md)を検証する |
+| `develop` へのマージ後 | 書式、テスト、Clippy。後続の開発 PR が使えるように依存関係をキャッシュする |
+| 夜間テスト | `develop` の書式、テスト、Clippy、通常ビルド、配布用 ZIP の作成と展開後の起動確認 |
+
+配布用のワークフローや `.github/scripts/` を変更した開発 PR では、[Package](../.github/workflows/package.yml) も実行し、ZIP から展開したアプリの起動を確認する。
+
+夜間テストは毎日 03:17（日本時間）に実行を予定している。直近の成功時と `develop` のコミット SHA が同じなら検証を省く。同じコミットを再検証する場合は GitHub Actions の夜間テストで **Run workflow** を選び、`develop` を指定する。手動実行では変更の有無にかかわらず検証する。
+
+## 自動テストの対象
 
 - lib の単体テストで設定値の境界、ログの保持上限、検索中の到着と解除後の表示順を確認する。
 - Tokio のテストは送信内容と受信側を閉じたときの終了を確認する。待つ対象はメッセージやタスクの終了とし、タイムアウトを設ける。

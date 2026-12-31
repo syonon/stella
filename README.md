@@ -23,7 +23,7 @@ ARK: Survival Ascended 専用サーバーの設定と運用を支援する Windo
 
 ## ビルドと検証
 
-リポジトリのルートで以下を実行する。GitHub Actions の Windows CI でも同じコマンドを実行する。
+リポジトリのルートで以下を実行する。GitHub Actions で実行する項目は[テスト方針](docs/testing.md)を参照。
 
 ```powershell
 cargo build --locked
@@ -33,6 +33,8 @@ cargo clippy --locked --all-targets -- -D warnings
 ```
 
 依存クレートを変更した場合は、Cargo が更新した `Cargo.lock` を `Cargo.toml` と一緒にコミットする。
+
+変更は[開発手順](docs/branching.md)に沿って `develop` に取り込む。Windows 版を配布するときは[リリース手順](docs/release.md)を参照。
 
 ### Windows Sandbox で配布版を試す
 
