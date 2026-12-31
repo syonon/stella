@@ -2,6 +2,10 @@
 
 ARK: Survival Ascended 専用サーバーの設定と運用を支援する Windows アプリ。初版の方針は [技術選定とアーキテクチャ案](docs/architecture.md) を参照。
 
+## 配布版の起動
+
+`stella.exe` を開いたときに「VCRUNTIME140.dll が見つからない」と表示されたら、Microsoft 公式の [Visual C++ v14 再頒布可能パッケージ（x64）](https://aka.ms/vc14/vc_redist.x64.exe) をインストールしてから、Stella をもう一度起動する。
+
 ## Windows x64 の開発環境
 
 1. Visual Studio Installer で、このリポジトリの `.vsconfig` をインポートする。Build Tools 2022 単体で MSVC、Windows SDK、CMake がそろう。Visual Studio 2022 が導入済みの場合は、そのインストールに構成を適用できる。[構成ファイルをインポートする方法](https://learn.microsoft.com/visualstudio/install/import-export-installation-configurations)
