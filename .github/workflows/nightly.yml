@@ -7,36 +7,36 @@ on:
 
 permissions:
   contents: read
-  actions: read
 
 concurrency:
   group: nightly-${{ github.ref }}
 
 jobs:
-  changes:
+  dispatch:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    outputs:
-      run: ${{ steps.check.outputs.run }}
+    permissions:
+      actions: write
+      contents: read
     steps:
-      - id: check
+      - name: Start Nightly on develop
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          run=true
           if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
-            runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/nightly.yml/runs?branch=develop&head_sha=$GITHUB_SHA&status=success&per_page=1" --jq '.total_count')
+            sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/develop" --jq '.sha')
+            runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/nightly.yml/runs?branch=develop&head_sha=$sha&status=success&per_page=1" --jq '.total_count')
             if [[ "$runs" -gt 0 ]]; then
-              run=false
+              echo "Already verified develop at $sha"
+              exit 0
             fi
           fi
-          echo "run=$run" >> "$GITHUB_OUTPUT"
+          gh workflow run nightly.yml --repo "$GITHUB_REPOSITORY" --ref develop
 
   tests:
-    needs: changes
-    if: needs.changes.outputs.run == 'true'
+    if: github.ref == 'refs/heads/develop'
     uses: ./.github/workflows/ci.yml
 
   package:
-    needs: changes
-    if: needs.changes.outputs.run == 'true'
+    if: github.ref == 'refs/heads/develop'
     uses: ./.github/workflows/package.yml

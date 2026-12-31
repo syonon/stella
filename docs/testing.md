@@ -23,7 +23,7 @@ Windows x64 の標準ランナーは `cargo test --locked` とする。Rust 標�
 
 配布用のワークフローや `.github/scripts/` を変更した開発 PR では、[Package](../.github/workflows/package.yml) も実行する。配布用 ZIP の起動確認では、展開した `stella.exe --smoke-test` が設定辞書を読み込み、最初の模擬ログを受信して 30 秒以内に正常終了することを確認する。ウィンドウの表示と操作は Windows 実機で確認する。
 
-夜間テストは毎日 03:17（日本時間）に実行を予定している。直近の成功時と `develop` のコミット SHA が同じなら検証を省く。同じコミットを再検証する場合は GitHub Actions の夜間テストで **Run workflow** を選び、`develop` を指定する。手動実行では変更の有無にかかわらず検証する。
+夜間テストの定義が既定ブランチ `main` に入ると、毎日 03:17（日本時間）に定期実行が始まる。`main` の Nightly は `develop` の先頭コミットに成功履歴がなければ、`develop` の Nightly を起動する。テスト結果は `develop` 側の実行で確認する。同じコミットを再検証するには **Run workflow** で `develop` を指定する。
 
 ## 自動テストの対象
 
