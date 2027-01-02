@@ -7,8 +7,10 @@ use gpui_kit::{
     AppContext as _, Context, Entity, InteractiveElement as _, IntoElement, ParentElement as _,
     Render, StatefulInteractiveElement as _, Styled as _, Subscription, Task, Window, div, px,
 };
-use stella::mock_logs::{LogBatch, RETAINED_LOG_LINES, RecentLogs};
+use stella_core::recent_logs::{RETAINED_LOG_LINES, RecentLogs};
 use tokio::sync::mpsc;
+
+use crate::mock_logs::LogBatch;
 
 const RECEIVE_BATCH_LIMIT: usize = 4;
 

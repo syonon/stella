@@ -1,0 +1,16 @@
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+
+disallowed-methods = [
+    { path = "std::fs::read", reason = "ファイルの読み込みは入出力層に集約してください" },
+    { path = "std::fs::read_to_string", reason = "ファイルの読み込みは入出力層に集約してください" },
+    { path = "std::fs::write", reason = "ファイルの保存は入出力層に集約してください" },
+    { path = "std::fs::rename", reason = "ファイルの置換は入出力層に集約してください" },
+    { path = "std::fs::copy", reason = "ファイルの退避は入出力層に集約してください" },
+    { path = "std::fs::remove_file", reason = "ファイルの削除は入出力層に集約してください" },
+    { path = "std::fs::File::open", reason = "ファイルの読み込みは入出力層に集約してください" },
+    { path = "std::fs::File::create", reason = "ファイルの保存は入出力層に集約してください" },
+    { path = "std::fs::OpenOptions::open", reason = "ファイル操作は入出力層に集約してください" },
+    { path = "std::process::Command::new", reason = "プロセスの起動は実行環境側に集約してください" },
+]
