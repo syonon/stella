@@ -2,7 +2,9 @@ use std::rc::Rc;
 
 use gpui_kit::{
     App, FocusHandle, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _,
-    SharedString, Styled as _, Window, base::Dialog, div, px, rgb, rgba,
+    SharedString, Styled as _, Window,
+    base::{Dialog, TestSupportExt as _},
+    div, px, rgb, rgba,
 };
 
 use super::{
@@ -93,6 +95,7 @@ pub fn confirmation_dialog(
         .popup(
             div()
                 .id("confirmation-frame")
+                .test_support()
                 .on_key_down(move |event, window, cx| {
                     if event.keystroke.key == "escape" && !event.keystroke.modifiers.modified() {
                         cx.stop_propagation();

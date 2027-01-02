@@ -21,6 +21,7 @@ pub fn sample_servers() -> Vec<Server> {
             favorite: false,
             settings: ServerSettings {
                 player_password: None,
+                admin_password: None,
                 max_players: 20,
                 game_port: 7775,
                 rcon_port: 27018,
@@ -41,6 +42,7 @@ pub fn sample_servers() -> Vec<Server> {
             favorite: false,
             settings: ServerSettings {
                 player_password: None,
+                admin_password: None,
                 max_players: 20,
                 game_port: 7776,
                 rcon_port: 27019,
@@ -66,6 +68,7 @@ pub fn sample_servers() -> Vec<Server> {
             favorite: true,
             settings: ServerSettings {
                 player_password: Some("stella-island-demo".into()),
+                admin_password: None,
                 max_players: 20,
                 game_port: 7777,
                 rcon_port: 27020,
@@ -86,6 +89,7 @@ pub fn sample_servers() -> Vec<Server> {
             favorite: true,
             settings: ServerSettings {
                 player_password: None,
+                admin_password: None,
                 max_players: 15,
                 game_port: 7778,
                 rcon_port: 27021,
@@ -111,6 +115,7 @@ pub fn sample_servers() -> Vec<Server> {
             favorite: false,
             settings: ServerSettings {
                 player_password: None,
+                admin_password: None,
                 max_players: 20,
                 game_port: 7779,
                 rcon_port: 27022,
@@ -131,6 +136,7 @@ pub fn sample_servers() -> Vec<Server> {
             favorite: false,
             settings: ServerSettings {
                 player_password: None,
+                admin_password: None,
                 max_players: 20,
                 game_port: 7780,
                 rcon_port: 27023,
@@ -151,6 +157,7 @@ pub fn sample_servers() -> Vec<Server> {
             favorite: false,
             settings: ServerSettings {
                 player_password: None,
+                admin_password: None,
                 max_players: 20,
                 game_port: 7781,
                 rcon_port: 27024,
@@ -171,6 +178,7 @@ pub fn sample_servers() -> Vec<Server> {
             favorite: false,
             settings: ServerSettings {
                 player_password: None,
+                admin_password: None,
                 max_players: 20,
                 game_port: 7782,
                 rcon_port: 27025,

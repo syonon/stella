@@ -1,0 +1,136 @@
+[[settings]]
+key = "SessionName"
+name = "セッション名"
+group = "Basic"
+destination = "GameUserSettings"
+kind = "Text"
+required = true
+
+[[settings]]
+key = "ServerPassword"
+name = "参加パスワード"
+group = "Basic"
+destination = "GameUserSettings"
+kind = "Password"
+
+[[settings]]
+key = "ServerAdminPassword"
+name = "管理者パスワード"
+group = "Basic"
+destination = "GameUserSettings"
+kind = "Password"
+
+[[settings]]
+key = "WinLiveMaxPlayers"
+name = "最大人数"
+group = "Basic"
+destination = "Launch"
+kind = "Integer"
+min = 1
+max = 65535
+
+[[settings]]
+key = "Port"
+name = "ゲームポート"
+group = "Basic"
+destination = "Launch"
+kind = "Integer"
+min = 1
+max = 65535
+
+[[settings]]
+key = "RCONPort"
+name = "RCONポート"
+group = "Basic"
+destination = "GameUserSettings"
+kind = "Integer"
+min = 1
+max = 65535
+
+[[settings]]
+key = "XPMultiplier"
+name = "経験値"
+group = "Rates"
+destination = "GameUserSettings"
+kind = "Rate"
+default = "1.0"
+
+[[settings]]
+key = "HarvestAmountMultiplier"
+name = "採取量"
+group = "Rates"
+destination = "GameUserSettings"
+kind = "Rate"
+default = "1.0"
+
+[[settings]]
+key = "ResourcesRespawnPeriodMultiplier"
+name = "資源の復活間隔"
+group = "Rates"
+destination = "GameUserSettings"
+kind = "Rate"
+default = "1.0"
+
+[[settings]]
+key = "TamingSpeedMultiplier"
+name = "テイム速度"
+group = "Rates"
+destination = "GameUserSettings"
+kind = "Rate"
+default = "1.0"
+
+[[settings]]
+key = "MatingIntervalMultiplier"
+name = "交配の間隔"
+group = "Rates"
+destination = "Game"
+kind = "Rate"
+default = "1.0"
+
+[[settings]]
+key = "LayEggIntervalMultiplier"
+name = "産卵の間隔"
+group = "Rates"
+destination = "Game"
+kind = "Rate"
+default = "1.0"
+
+[[settings]]
+key = "EggHatchSpeedMultiplier"
+name = "卵の孵化速度"
+group = "Rates"
+destination = "Game"
+kind = "Rate"
+default = "1.0"
+
+[[settings]]
+key = "BabyMatureSpeedMultiplier"
+name = "赤ちゃんの成長速度"
+group = "Rates"
+destination = "Game"
+kind = "Rate"
+default = "1.0"
+
+[[settings]]
+key = "BabyCuddleIntervalMultiplier"
+name = "刷り込みの間隔"
+group = "Rates"
+destination = "Game"
+kind = "Rate"
+default = "1.0"
+
+[[settings]]
+key = "DayTimeSpeedScale"
+name = "昼の進む速さ"
+group = "Rates"
+destination = "GameUserSettings"
+kind = "Rate"
+default = "1.0"
+
+[[settings]]
+key = "NightTimeSpeedScale"
+name = "夜の進む速さ"
+group = "Rates"
+destination = "GameUserSettings"
+kind = "Rate"
+default = "1.0"

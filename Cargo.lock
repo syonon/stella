@@ -6791,6 +6791,7 @@ name = "stella"
 version = "0.1.0"
 dependencies = [
  "gpui-kit",
+ "jiff 1.1.1",
  "proc-macro2",
  "rust-embed",
  "serde",

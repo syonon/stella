@@ -2,6 +2,7 @@ use std::{path::PathBuf, time::Duration};
 
 pub mod assets;
 pub mod overview;
+pub mod settings;
 pub mod ui;
 
 mod samples;
@@ -53,6 +54,7 @@ impl Map {
 #[derive(Debug, Clone, Default)]
 pub struct ServerSettings {
     pub player_password: Option<String>,
+    pub admin_password: Option<String>,
     pub max_players: u16,
     pub game_port: u16,
     pub rcon_port: u16,
@@ -85,6 +87,7 @@ pub struct Server {
 #[derive(Debug, Default)]
 pub struct AppState {
     servers: Vec<Server>,
+    settings_edits: settings::SettingsEdits,
     page: Page,
     selected_server_id: Option<ServerId>,
     memory_usage_percent: Option<u8>,
@@ -98,6 +101,7 @@ impl AppState {
     pub fn sample() -> Self {
         Self {
             servers: sample_servers(),
+            settings_edits: settings::SettingsEdits::sample(),
             selected_server_id: Some(samples::ISLAND_ID),
             memory_usage_percent: Some(72),
             ..Self::default()
