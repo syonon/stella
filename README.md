@@ -26,6 +26,14 @@ ARK: Survival Ascended 専用サーバーの設定と運用を支援する Windo
 リポジトリのルートで以下を実行する。GitHub Actions で実行する項目は[テスト方針](docs/testing.md)を参照。
 
 ```powershell
+.\scripts\verify.ps1 -Fast  # 書式と型を確認
+.\scripts\verify.ps1        # 書式、Clippy、全テスト
+.\scripts\verify.ps1 -Full  # 標準の検証に通常ビルドと起動確認を追加
+```
+
+GUI のビルドを省いて設定検証とログ処理だけを試す場合は `cargo test --locked -p stella-core` を使う。個別に実行する場合、以下のコマンドは既定でアプリと Core の両方を対象にする。
+
+```powershell
 cargo build --locked
 cargo test --locked
 cargo fmt --all -- --check
