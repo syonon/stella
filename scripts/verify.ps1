@@ -31,6 +31,7 @@ try {
 
     if ($Full) {
         & (Join-Path $PSScriptRoot 'test-ci-changes.ps1')
+        & (Join-Path $PSScriptRoot 'hooks/test-hooks.ps1')
         $exe = Invoke-Cargo @('build', '--locked', '--workspace', '--message-format=json-render-diagnostics') |
             ForEach-Object { $_ | ConvertFrom-Json } |
             Where-Object { $_.reason -eq 'compiler-artifact' -and $_.target.name -eq 'stella' -and $_.executable } |

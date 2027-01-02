@@ -6,7 +6,8 @@ function Get-CiChanges([string[]]$Paths) {
     $guardPaths = @(foreach ($path in $Paths) {
         # Git quotes paths with special bytes. Match the path inside the quotes.
         $name = $path.Trim('"')
-        if ($name -cmatch '\A(?:\.github/(?:workflows|scripts)|scripts)(?:/|\z)' -or
+        if ($name -cmatch '\A(?:\.github/(?:workflows|scripts)|\.githooks|scripts)(?:/|\z)' -or
+            $name -cmatch '\A(?:\.codex/hooks\.json|\.claude/settings\.json|\.gitattributes)\z' -or
             $name -cmatch '(?:\A|/)\.cargo(?:/|\z)' -or
             $name -cmatch '(?:\A|/)(?:Cargo\.toml|\.?clippy\.toml|\.?rustfmt\.toml|rust-toolchain(?:\.toml)?|AGENTS\.md|CODEOWNERS)\z' -or
             $name -cmatch '\A(?:tests/(?:architecture|guardrails)\.rs|verify\.ps1)\z') {

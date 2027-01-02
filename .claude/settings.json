@@ -1,0 +1,29 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "^(Edit|Write|MultiEdit)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe",
+            "args": ["-NoProfile", "-ExecutionPolicy", "RemoteSigned", "-File", "${CLAUDE_PROJECT_DIR}/scripts/hooks/entry.ps1"],
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe",
+            "args": ["-NoProfile", "-ExecutionPolicy", "RemoteSigned", "-File", "${CLAUDE_PROJECT_DIR}/scripts/hooks/entry.ps1"],
+            "timeout": 900
+          }
+        ]
+      }
+    ]
+  }
+}
