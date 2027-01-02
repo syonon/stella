@@ -11,7 +11,7 @@ use gpui_kit::{
     px, rgb,
 };
 use stella::{
-    AppState, Page,
+    AppState, Page, ServerId,
     ui::{focus_ring, menu_item, tokens::*},
 };
 
@@ -73,6 +73,20 @@ impl Shell {
         }
     }
 
+    fn navigate(&mut self, page: Page, cx: &mut Context<Self>) {
+        if self.state.page() != page {
+            self.main_scroll.set_offset(point(px(0.), px(0.)));
+        }
+        self.state.navigate(page);
+        cx.notify();
+    }
+
+    fn open_server(&mut self, id: ServerId, cx: &mut Context<Self>) {
+        if self.state.select_server(id) {
+            self.navigate(Page::Server, cx);
+        }
+    }
+
     fn scroll_main(
         &mut self,
         event: &gpui_kit::KeyDownEvent,
@@ -104,11 +118,7 @@ impl Shell {
             )
             .when_some(item.page, |button, page| {
                 button.on_click(cx.listener(move |shell, _, _, cx| {
-                    if shell.state.page() != page {
-                        shell.main_scroll.set_offset(point(px(0.), px(0.)));
-                    }
-                    shell.state.navigate(page);
-                    cx.notify();
+                    shell.navigate(page, cx);
                 }))
             })
         };
@@ -149,7 +159,14 @@ impl Shell {
             .text_size(px(CAPTION_SIZE))
             .text_color(rgb(SUB))
             .child("このPC")
-            .child(format!("{total}台中{running}台が起動中"))
+            .when(total > 0, |bar| {
+                bar.child(
+                    gpui_kit::component::label::Label::new(format!(
+                        "{total}台中{running}台が起動中"
+                    ))
+                    .id("status-server-count"),
+                )
+            })
             .child(format!("メモリ使用率 {memory}"))
     }
 }
@@ -161,7 +178,7 @@ impl Render for Shell {
         let list = (page == Page::Server)
             .then(|| server::list(&self.state, window, cx).into_any_element());
         let content = match page {
-            Page::Overview => overview::render(&self.state).into_any_element(),
+            Page::Overview => overview::render(&self.state, window, cx).into_any_element(),
             Page::Server => server::render(&self.state).into_any_element(),
             Page::Settings => settings::render(&self.state).into_any_element(),
         };
@@ -269,6 +286,80 @@ mod tests {
     };
 
     #[test]
+    fn empty_overview_has_disabled_registration_actions_and_no_table() {
+        let mut app = TestAppContext::single();
+        app.update(init);
+        let handle = app.open_window(size(px(WINDOW_WIDTH), px(WINDOW_HEIGHT)), |window, cx| {
+            let shell = cx.new(|_| Shell::new(AppState::empty()));
+            Root::new(shell, window, cx)
+        });
+
+        app.update_window(handle.into(), |_, window, _| {
+            assert_eq!(
+                window.find("overview-empty-message").value(),
+                Some("サーバーはまだありません")
+            );
+            assert_eq!(window.find("overview-import-server").disabled(), Some(true));
+            assert_eq!(window.find("overview-create-server").disabled(), Some(true));
+            assert!(window.try_find("overview-table").is_none());
+            assert!(window.try_find("status-server-count").is_none());
+        })
+        .unwrap();
+    }
+
+    #[test]
+    fn overview_favorites_move_domes_and_both_views_open_the_selected_server() {
+        let mut app = TestAppContext::single();
+        app.update(init);
+        let handle = app.open_window(size(px(WINDOW_WIDTH), px(WINDOW_HEIGHT)), |window, cx| {
+            let shell = cx.new(|_| Shell::new(AppState::sample()));
+            Root::new(shell, window, cx)
+        });
+
+        app.update_window(handle.into(), |_, window, cx| {
+            assert_eq!(window.find("overview-add-server").disabled(), Some(true));
+            let first_row = window.find(("overview-row", 1_u64)).bounds();
+            let last_row = window.find(("overview-row", 8_u64)).bounds();
+            assert_eq!(first_row.size.height, px(OVERVIEW_ROW_HEIGHT));
+            assert_eq!(last_row.origin.x, first_row.origin.x);
+            assert_eq!(
+                last_row.origin.y - first_row.origin.y,
+                px(7. * OVERVIEW_ROW_HEIGHT)
+            );
+            let island_dome = ("overview-dome", 3_u64);
+            let error_dome = ("overview-dome", 2_u64);
+            let first_seat = window.find(island_dome).bounds();
+            assert!(first_seat.size.height > px(100.));
+            assert!(window.try_find(error_dome).is_none());
+
+            window.click(("overview-favorite", 2_u64), cx);
+            assert_ne!(window.find(island_dome).bounds(), first_seat);
+            assert_eq!(
+                window.find("status-server-count").value(),
+                Some("8台中2台が起動中")
+            );
+            window.click(error_dome, cx);
+            assert_eq!(window.find("server-page").value(), Some("サーバー"));
+            assert_eq!(
+                window.find("server-selection").value(),
+                Some("灼熱・乾燥地帯"),
+            );
+
+            window.click("menu-overview", cx);
+            window.click(("overview-favorite", 2_u64), cx);
+            assert!(window.try_find(error_dome).is_none());
+            assert_eq!(window.find(island_dome).bounds(), first_seat);
+            window.click(("overview-session", 4_u64), cx);
+            assert_eq!(window.find("server-page").value(), Some("サーバー"));
+            assert_eq!(
+                window.find("server-selection").value(),
+                Some("センター・建築用")
+            );
+        })
+        .unwrap();
+    }
+
+    #[test]
     fn sidebar_switches_three_pages_and_keeps_selection() {
         let mut app = TestAppContext::single();
         app.update(init);
@@ -281,7 +372,7 @@ mod tests {
         );
 
         app.update_window(handle.into(), |_, window, cx| {
-            assert_eq!(window.find("overview-page").value(), Some("概要"));
+            assert!(window.try_find("overview-page").is_some());
             window.click("menu-server", cx);
             assert_eq!(window.find("server-page").value(), Some("サーバー"));
             window.click(("server-row", 4_u64), cx);
@@ -308,7 +399,7 @@ mod tests {
             }
 
             window.click("menu-overview", cx);
-            assert_eq!(window.find("overview-page").value(), Some("概要"));
+            assert!(window.try_find("overview-page").is_some());
             window.press("tab", cx);
             assert_eq!(window.find("menu-server").focused(), Some(true));
             window.press("enter", cx);
