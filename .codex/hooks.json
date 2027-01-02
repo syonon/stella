@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "^apply_patch$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -Command \"& (Join-Path (git rev-parse --show-toplevel) 'scripts/hooks/entry.ps1')\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -Command \"& (Join-Path (git rev-parse --show-toplevel) 'scripts/hooks/entry.ps1')\"",
+            "timeout": 900
+          }
+        ]
+      }
+    ]
+  }
+}
