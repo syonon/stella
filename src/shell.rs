@@ -62,6 +62,7 @@ const STELLA_SETTINGS: MenuItem = MenuItem {
 
 pub struct Shell {
     state: AppState,
+    settings: settings::SettingsPage,
     main_scroll: ScrollHandle,
     log_panel: Option<(ServerId, gpui_kit::Entity<crate::log_panel::LogPanel>)>,
     open_logs: Box<dyn Fn() -> tokio::sync::mpsc::Receiver<crate::mock_logs::LogBatch>>,
@@ -74,6 +75,7 @@ impl Shell {
     ) -> Self {
         Self {
             state,
+            settings: settings::SettingsPage::new(),
             main_scroll: ScrollHandle::new(),
             log_panel: None,
             open_logs: Box::new(open_logs),
@@ -175,6 +177,13 @@ impl Shell {
                 )
             })
             .child(format!("メモリ使用率 {memory}"))
+            .when(self.state.page() == Page::Settings, |bar| {
+                bar.when_some(self.settings.loaded_at.clone(), |bar, time| {
+                    bar.child(div().flex_1()).child(
+                        gpui_kit::component::label::Label::new(time).id("settings-loaded-at"),
+                    )
+                })
+            })
     }
 }
 
@@ -182,8 +191,16 @@ impl Render for Shell {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let sidebar = self.sidebar(window, cx);
         let page = self.state.page();
-        let list = (page == Page::Server)
-            .then(|| server::list(&self.state, window, cx).into_any_element());
+        if page == Page::Settings {
+            self.settings.sync_inputs(&mut self.state, cx);
+        }
+        let list = match page {
+            Page::Server => Some(server::list(&self.state, window, cx).into_any_element()),
+            Page::Settings => {
+                Some(settings::list(&self.settings, &self.state, window, cx).into_any_element())
+            }
+            Page::Overview => None,
+        };
         let content = match page {
             Page::Overview => overview::render(&self.state, window, cx).into_any_element(),
             Page::Server => {
@@ -205,7 +222,10 @@ impl Render for Shell {
                 )
                 .into_any_element()
             }
-            Page::Settings => settings::render(&self.state).into_any_element(),
+            Page::Settings => self
+                .settings
+                .render(&self.state, window, cx)
+                .into_any_element(),
         };
         let min_width = WINDOW_WIDTH
             - SIDEBAR_WIDTH
@@ -258,7 +278,7 @@ impl Render for Shell {
                                 Scrollbar::horizontal(&self.main_scroll)
                                     .mode(ScrollbarMode::Always),
                             )
-                            .when(page == Page::Server, |pane| {
+                            .when(matches!(page, Page::Server | Page::Settings), |pane| {
                                 pane.child(
                                     div()
                                         .absolute()
@@ -280,6 +300,7 @@ impl Render for Shell {
                     ),
             )
             .child(self.status_bar())
+            .children(self.settings.dialog(window, cx))
     }
 }
 
