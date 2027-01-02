@@ -1,6 +1,6 @@
 # Stella — ARK: Survival Ascended サーバー管理ツールの初期調査
 
-対象は ARK: Survival Ascended（ASA）の専用サーバーとし、旧作 ARK: Survival Evolved（ASE）の手順は流用しない。本資料は公開情報に基づく調査結果であり、実機検証と最終的な技術選定は未実施である。
+対象は ARK: Survival Ascended（ASA）の専用サーバーとし、旧作 ARK: Survival Evolved（ASE）の手順は流用しない。本資料は公開情報に基づく初期調査の記録であり、現在の計画と仕様は [開発計画](../plan.md) と [アーキテクチャ案](architecture.md) を正本とする。
 
 ## Windows と Linux で何を動かすか
 
