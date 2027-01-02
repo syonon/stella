@@ -25,32 +25,16 @@ jobs:
           persist-credentials: false
           fetch-depth: 2
 
-      - name: Detect documentation-only changes
+      - name: Identify documentation and verification changes
         id: changes
-        if: github.event_name == 'pull_request' && github.base_ref == 'develop'
-        shell: bash
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          if git diff --quiet --no-renames "$BASE_SHA" HEAD -- ':(exclude,glob)*.md' ':(exclude,glob)docs/**/*.md'; then
-            echo "docs_only=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Check formatting
-        if: steps.changes.outputs.docs_only != 'true'
-        run: cargo fmt --all -- --check
+        if: github.event_name == 'pull_request'
+        run: ./scripts/ci-changes.ps1 -Base (git rev-parse 'HEAD^1')
 
       - uses: Swatinem/rust-cache@v2
-        if: steps.changes.outputs.docs_only != 'true'
+        if: github.base_ref != 'develop' || steps.changes.outputs.docs_only != 'true'
 
-      - name: Build without test-only features
-        if: github.event_name != 'push' && !(github.event_name == 'pull_request' && github.base_ref == 'develop')
-        run: cargo build --locked
-
-      - name: Test
-        if: steps.changes.outputs.docs_only != 'true'
-        run: cargo test --locked
-
-      - name: Run Clippy
-        if: steps.changes.outputs.docs_only != 'true'
-        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Verify workspace
+        if: github.base_ref != 'develop' || steps.changes.outputs.docs_only != 'true'
+        env:
+          FULL: ${{ steps.changes.outputs.guards_changed == 'true' || (github.event_name != 'push' && github.base_ref != 'develop') }}
+        run: ./scripts/verify.ps1 -Full:($env:FULL -eq 'true')

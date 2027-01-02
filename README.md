@@ -28,7 +28,7 @@ ARK: Survival Ascended 専用サーバーの設定と運用を支援する Windo
 ```powershell
 .\scripts\verify.ps1 -Fast  # 書式と型を確認
 .\scripts\verify.ps1        # 書式、Clippy、全テスト
-.\scripts\verify.ps1 -Full  # 標準の検証に通常ビルドと起動確認を追加
+.\scripts\verify.ps1 -Full  # 標準の検証に CI の変更分類テスト、通常ビルド、起動確認を追加
 ```
 
 GUI のビルドを省いて設定検証とログ処理だけを試す場合は `cargo test --locked -p stella-core` を使う。個別に実行する場合、以下のコマンドは既定でアプリと Core の両方を対象にする。
