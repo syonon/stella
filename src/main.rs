@@ -8,32 +8,27 @@ use gpui_kit::{
     component::{Theme, ThemeMode},
     init, open_window, px, size,
 };
-use serde::Deserialize;
 use shell::Shell;
-use stella::{AppState, assets::StellaAssets, ui::tokens::*};
-
-#[derive(Deserialize)]
-struct SettingsDictionary {
-    session_name: String,
-    game_port: String,
-}
+use stella::{
+    AppState,
+    assets::StellaAssets,
+    settings::{SettingKey, SettingsDictionary},
+    ui::tokens::*,
+};
 
 fn smoke_test() -> gpui_kit::Result<()> {
-    let dictionary: SettingsDictionary =
-        serde_json::from_str(include_str!("../assets/settings-ja.json"))?;
+    let dictionary = SettingsDictionary::load()?;
+    let session_name = dictionary
+        .settings()
+        .iter()
+        .find(|setting| setting.key == SettingKey::SessionName)
+        .ok_or_else(|| std::io::Error::other("SessionName is missing from the dictionary"))?;
     let runtime = mock_logs::runtime()?;
     let mut receiver = mock_logs::subscribe(runtime.handle());
     let batch = receiver
         .blocking_recv()
         .ok_or_else(|| std::io::Error::other("Log producer stopped before the first batch"))?;
-    let SettingsDictionary {
-        session_name,
-        game_port,
-    } = dictionary;
-    if session_name.is_empty() || game_port.is_empty() {
-        return Err(std::io::Error::other("Setting names are missing from the dictionary").into());
-    }
-    println!("{session_name}: {}", batch[0]);
+    println!("{}: {}", session_name.name, batch[0]);
     Ok(())
 }
 
