@@ -6792,6 +6792,7 @@ version = "0.1.0"
 dependencies = [
  "gpui-kit",
  "proc-macro2",
+ "rust-embed",
  "serde",
  "serde_json",
  "stella-core",
