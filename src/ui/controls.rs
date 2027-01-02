@@ -7,7 +7,7 @@ use gpui_kit::{
     component::input::{Input, InputState},
     div, img,
     prelude::FluentBuilder as _,
-    px, quad, rgb, transparent_black,
+    px, quad, rgb, svg, transparent_black,
 };
 
 use super::tokens::*;
@@ -21,14 +21,17 @@ pub enum ButtonStyle {
 }
 
 #[derive(Clone, Copy)]
-pub enum IconButtonSize {
+pub enum IconButtonStyle {
     Standard,
     Table,
+    Primary,
+    Danger,
 }
 
 #[derive(Clone, Copy)]
 pub enum InputStyle {
     Normal,
+    Search,
     Invalid,
     Disabled,
 }
@@ -140,15 +143,16 @@ pub fn icon_button(
     id: impl Into<ElementId>,
     label: impl Into<SharedString>,
     icon_path: &'static str,
-    size: IconButtonSize,
+    style: IconButtonStyle,
     disabled: bool,
     window: &mut Window,
     cx: &mut App,
 ) -> Button {
-    let (button_size, icon_size) = match size {
-        IconButtonSize::Standard => (ICON_BUTTON_SIZE, BUTTON_ICON_SIZE),
-        IconButtonSize::Table => (TABLE_ICON_BUTTON_SIZE, TABLE_ICON_SIZE),
+    let (button_size, icon_size) = match style {
+        IconButtonStyle::Table => (TABLE_ICON_BUTTON_SIZE, TABLE_ICON_SIZE),
+        _ => (ICON_BUTTON_SIZE, BUTTON_ICON_SIZE),
     };
+    let primary = matches!(style, IconButtonStyle::Primary);
     control(id, disabled, None, window, cx)
         .size(px(button_size))
         .border_1()
@@ -156,11 +160,21 @@ pub fn icon_button(
         .hover(|style| style.bg(rgb(HOVER)))
         .accessibility_label(label)
         .when(disabled, |button| button.bg(rgb(DISABLED)))
-        .child(
-            img(icon_path)
-                .size(px(icon_size))
-                .when(disabled, |icon| icon.opacity(0.55)),
-        )
+        .when(matches!(style, IconButtonStyle::Danger), |button| {
+            button.border_dashed()
+        })
+        .when(primary, |button| {
+            button
+                .bg(rgb(if disabled { SUB } else { INK }))
+                .hover(|style| style.bg(rgb(PRIMARY_HOVER)))
+        })
+        .child(svg().path(icon_path).size(px(icon_size)).text_color(rgb(
+            match (primary, disabled) {
+                (true, _) => PRIMARY_TEXT,
+                (false, true) => DISABLED_TEXT,
+                (false, false) => INK,
+            },
+        )))
 }
 
 fn status_parts(status: ServerStatus) -> (&'static str, &'static str, u32) {
@@ -195,7 +209,7 @@ pub fn underline_input(
 ) -> impl IntoElement {
     let disabled = matches!(style, InputStyle::Disabled);
     let line = match style {
-        InputStyle::Normal => CONTROL,
+        InputStyle::Normal | InputStyle::Search => CONTROL,
         InputStyle::Invalid => ERROR,
         InputStyle::Disabled => LINE,
     };
@@ -215,6 +229,7 @@ pub fn underline_input(
                 .id(id)
                 .aria_label(label)
                 .appearance(false)
+                .cleanable(matches!(style, InputStyle::Search))
                 .disabled(disabled)
                 .rounded(px(RADIUS))
                 .h_full()

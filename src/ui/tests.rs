@@ -25,7 +25,7 @@ impl Render for Controls {
             "disabled-icon",
             "削除",
             "stella/icons/delete.svg",
-            IconButtonSize::Standard,
+            IconButtonStyle::Standard,
             true,
             window,
             cx,

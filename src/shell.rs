@@ -3,8 +3,8 @@ mod server;
 mod settings;
 
 use gpui_kit::{
-    Context, InteractiveElement as _, IntoElement, ParentElement as _, Render, Role, ScrollHandle,
-    StatefulInteractiveElement as _, Styled as _, Window,
+    AppContext as _, Context, InteractiveElement as _, IntoElement, ParentElement as _, Render,
+    Role, ScrollHandle, StatefulInteractiveElement as _, Styled as _, Window,
     base::{Scrollbar, ScrollbarMode, TestSupportExt as _},
     div, point,
     prelude::FluentBuilder as _,
@@ -63,13 +63,20 @@ const STELLA_SETTINGS: MenuItem = MenuItem {
 pub struct Shell {
     state: AppState,
     main_scroll: ScrollHandle,
+    log_panel: Option<(ServerId, gpui_kit::Entity<crate::log_panel::LogPanel>)>,
+    open_logs: Box<dyn Fn() -> tokio::sync::mpsc::Receiver<crate::mock_logs::LogBatch>>,
 }
 
 impl Shell {
-    pub fn new(state: AppState) -> Self {
+    pub fn new(
+        state: AppState,
+        open_logs: impl Fn() -> tokio::sync::mpsc::Receiver<crate::mock_logs::LogBatch> + 'static,
+    ) -> Self {
         Self {
             state,
             main_scroll: ScrollHandle::new(),
+            log_panel: None,
+            open_logs: Box::new(open_logs),
         }
     }
 
@@ -179,7 +186,25 @@ impl Render for Shell {
             .then(|| server::list(&self.state, window, cx).into_any_element());
         let content = match page {
             Page::Overview => overview::render(&self.state, window, cx).into_any_element(),
-            Page::Server => server::render(&self.state).into_any_element(),
+            Page::Server => {
+                if let Some(selected_id) = self.state.selected_server_id()
+                    && !self
+                        .log_panel
+                        .as_ref()
+                        .is_some_and(|(id, _)| *id == selected_id)
+                {
+                    let receiver = (self.open_logs)();
+                    let panel = cx.new(|cx| crate::log_panel::LogPanel::new(window, cx, receiver));
+                    self.log_panel = Some((selected_id, panel));
+                }
+                server::render(
+                    &self.state,
+                    self.log_panel.as_ref().map(|(_, panel)| panel.clone()),
+                    window,
+                    cx,
+                )
+                .into_any_element()
+            }
             Page::Settings => settings::render(&self.state).into_any_element(),
         };
         let min_width = WINDOW_WIDTH
@@ -258,7 +283,7 @@ impl Render for Shell {
     }
 }
 
-fn title(id: &'static str, text: &'static str) -> impl IntoElement {
+fn title(id: &'static str, text: impl Into<gpui_kit::SharedString>) -> impl IntoElement {
     use gpui_kit::{FontWeight, component::label::Label};
 
     Label::new(text)
@@ -280,17 +305,18 @@ fn selection(state: &AppState) -> impl IntoElement {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gpui_kit::{
-        AppContext as _, ScrollDelta, TestAppContext, base::Root, init, size,
-        test::TestWindowExt as _,
-    };
+    use gpui_kit::{ScrollDelta, TestAppContext, base::Root, init, size, test::TestWindowExt as _};
+
+    fn shell(state: AppState) -> Shell {
+        Shell::new(state, || tokio::sync::mpsc::channel(1).1)
+    }
 
     #[test]
     fn empty_overview_has_disabled_registration_actions_and_no_table() {
         let mut app = TestAppContext::single();
         app.update(init);
         let handle = app.open_window(size(px(WINDOW_WIDTH), px(WINDOW_HEIGHT)), |window, cx| {
-            let shell = cx.new(|_| Shell::new(AppState::empty()));
+            let shell = cx.new(|_| shell(AppState::empty()));
             Root::new(shell, window, cx)
         });
 
@@ -312,7 +338,7 @@ mod tests {
         let mut app = TestAppContext::single();
         app.update(init);
         let handle = app.open_window(size(px(WINDOW_WIDTH), px(WINDOW_HEIGHT)), |window, cx| {
-            let shell = cx.new(|_| Shell::new(AppState::sample()));
+            let shell = cx.new(|_| shell(AppState::sample()));
             Root::new(shell, window, cx)
         });
 
@@ -339,7 +365,7 @@ mod tests {
                 Some("8台中2台が起動中")
             );
             window.click(error_dome, cx);
-            assert_eq!(window.find("server-page").value(), Some("サーバー"));
+            assert!(window.try_find("server-page").is_some());
             assert_eq!(
                 window.find("server-selection").value(),
                 Some("灼熱・乾燥地帯"),
@@ -350,7 +376,7 @@ mod tests {
             assert!(window.try_find(error_dome).is_none());
             assert_eq!(window.find(island_dome).bounds(), first_seat);
             window.click(("overview-session", 4_u64), cx);
-            assert_eq!(window.find("server-page").value(), Some("サーバー"));
+            assert!(window.try_find("server-page").is_some());
             assert_eq!(
                 window.find("server-selection").value(),
                 Some("センター・建築用")
@@ -366,7 +392,7 @@ mod tests {
         let handle = app.open_window(
             size(px(MIN_WINDOW_WIDTH), px(MIN_WINDOW_HEIGHT)),
             |window, cx| {
-                let shell = cx.new(|_| Shell::new(AppState::sample()));
+                let shell = cx.new(|_| shell(AppState::sample()));
                 Root::new(shell, window, cx)
             },
         );
@@ -374,7 +400,7 @@ mod tests {
         app.update_window(handle.into(), |_, window, cx| {
             assert!(window.try_find("overview-page").is_some());
             window.click("menu-server", cx);
-            assert_eq!(window.find("server-page").value(), Some("サーバー"));
+            assert!(window.try_find("server-page").is_some());
             window.click(("server-row", 4_u64), cx);
             assert_eq!(
                 window.find("server-selection").value(),

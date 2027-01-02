@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use crate::{Map, Participation, Server, ServerId, ServerStatus};
+use crate::{Map, Participation, Server, ServerId, ServerSettings, ServerStatus};
 
 pub const ISLAND_ID: ServerId = ServerId(3);
 
@@ -19,6 +19,12 @@ pub fn sample_servers() -> Vec<Server> {
             folder_gb: None,
             location: r"D:\ASA\Aberration".into(),
             favorite: false,
+            settings: ServerSettings {
+                player_password: None,
+                max_players: 20,
+                game_port: 7775,
+                rcon_port: 27018,
+            },
         },
         Server {
             id: ServerId(2),
@@ -33,6 +39,12 @@ pub fn sample_servers() -> Vec<Server> {
             folder_gb: Some(35.7),
             location: r"D:\ASA\ScorchedEarth".into(),
             favorite: false,
+            settings: ServerSettings {
+                player_password: None,
+                max_players: 20,
+                game_port: 7776,
+                rcon_port: 27019,
+            },
         },
         Server {
             id: ISLAND_ID,
@@ -52,6 +64,12 @@ pub fn sample_servers() -> Vec<Server> {
             folder_gb: Some(38.4),
             location: r"D:\ASA\TheIsland".into(),
             favorite: true,
+            settings: ServerSettings {
+                player_password: Some("stella-island-demo".into()),
+                max_players: 20,
+                game_port: 7777,
+                rcon_port: 27020,
+            },
         },
         Server {
             id: ServerId(4),
@@ -66,6 +84,12 @@ pub fn sample_servers() -> Vec<Server> {
             folder_gb: Some(31.2),
             location: r"D:\ASA\TheCenter".into(),
             favorite: true,
+            settings: ServerSettings {
+                player_password: None,
+                max_players: 15,
+                game_port: 7778,
+                rcon_port: 27021,
+            },
         },
         Server {
             id: ServerId(5),
@@ -85,6 +109,12 @@ pub fn sample_servers() -> Vec<Server> {
             folder_gb: None,
             location: r"D:\ASA\Ragnarok".into(),
             favorite: false,
+            settings: ServerSettings {
+                player_password: None,
+                max_players: 20,
+                game_port: 7779,
+                rcon_port: 27022,
+            },
         },
         Server {
             id: ServerId(6),
@@ -99,6 +129,12 @@ pub fn sample_servers() -> Vec<Server> {
             folder_gb: None,
             location: r"D:\ASA\Astraeos".into(),
             favorite: false,
+            settings: ServerSettings {
+                player_password: None,
+                max_players: 20,
+                game_port: 7780,
+                rcon_port: 27023,
+            },
         },
         Server {
             id: ServerId(7),
@@ -113,6 +149,12 @@ pub fn sample_servers() -> Vec<Server> {
             folder_gb: None,
             location: r"D:\ASA\Extinction".into(),
             favorite: false,
+            settings: ServerSettings {
+                player_password: None,
+                max_players: 20,
+                game_port: 7781,
+                rcon_port: 27024,
+            },
         },
         Server {
             id: ServerId(8),
@@ -127,6 +169,12 @@ pub fn sample_servers() -> Vec<Server> {
             folder_gb: None,
             location: r"D:\ASA\Valguero".into(),
             favorite: false,
+            settings: ServerSettings {
+                player_password: None,
+                max_players: 20,
+                game_port: 7782,
+                rcon_port: 27025,
+            },
         },
     ]
 }

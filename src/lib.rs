@@ -50,6 +50,14 @@ impl Map {
     }
 }
 
+#[derive(Debug, Clone, Default)]
+pub struct ServerSettings {
+    pub player_password: Option<String>,
+    pub max_players: u16,
+    pub game_port: u16,
+    pub rcon_port: u16,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Participation {
     Known { current: u16, capacity: u16 },
@@ -71,6 +79,7 @@ pub struct Server {
     pub folder_gb: Option<f32>,
     pub location: PathBuf,
     pub favorite: bool,
+    pub settings: ServerSettings,
 }
 
 #[derive(Debug, Default)]
