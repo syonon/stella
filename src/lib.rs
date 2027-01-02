@@ -1,6 +1,7 @@
 use std::{path::PathBuf, time::Duration};
 
 pub mod assets;
+pub mod overview;
 pub mod ui;
 
 mod samples;
@@ -121,6 +122,14 @@ impl AppState {
             return false;
         }
         self.selected_server_id = Some(id);
+        true
+    }
+
+    pub fn toggle_favorite(&mut self, id: ServerId) -> bool {
+        let Some(server) = self.servers.iter_mut().find(|server| server.id == id) else {
+            return false;
+        };
+        server.favorite = !server.favorite;
         true
     }
 
