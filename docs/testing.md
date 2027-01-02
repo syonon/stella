@@ -17,7 +17,7 @@ Windows x64 の標準ランナーは `cargo test --locked` とする。Rust 標�
 | 対象 | 確認項目 |
 | --- | --- |
 | `develop` 宛ての PR | 書式、テスト、Clippy。ルートと `docs/` 以下の Markdown だけの変更なら、差分を判定して Rust の処理を省く |
-| `main` 宛ての PR | 書式、テスト、Clippy、通常ビルド。別の必須チェック `Release validation` で[リリース条件](release.md)を検証する |
+| `main` 宛ての PR | 書式、テスト、Clippy、通常ビルド。必須チェック [`Release validation`](../.github/workflows/release-pr.yml) でマージ元、バージョン、配布用 ZIP の作成と起動を検証する |
 | `develop` へのマージ後 | 書式、テスト、Clippy。後続の開発 PR が使えるように依存関係をキャッシュする |
 | 夜間テスト | `develop` の書式、テスト、Clippy、通常ビルド、配布用 ZIP の作成と展開後の起動確認 |
 
