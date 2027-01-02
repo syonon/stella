@@ -1,4 +1,3 @@
-#[cfg(test)]
 mod log_panel;
 mod mock_logs;
 mod shell;
@@ -22,15 +21,8 @@ struct SettingsDictionary {
 fn smoke_test() -> gpui_kit::Result<()> {
     let dictionary: SettingsDictionary =
         serde_json::from_str(include_str!("../assets/settings-ja.json"))?;
-    let runtime = tokio::runtime::Builder::new_multi_thread()
-        .worker_threads(1)
-        .enable_time()
-        .build()?;
-    let (sender, mut receiver) = tokio::sync::mpsc::channel(1);
-    runtime.spawn(mock_logs::produce_mock_logs(
-        sender,
-        mock_logs::LOG_BATCH_INTERVAL,
-    ));
+    let runtime = mock_logs::runtime()?;
+    let mut receiver = mock_logs::subscribe(runtime.handle());
     let batch = receiver
         .blocking_recv()
         .ok_or_else(|| std::io::Error::other("Log producer stopped before the first batch"))?;
@@ -55,6 +47,7 @@ fn main() -> gpui_kit::Result<()> {
     } else {
         AppState::sample()
     };
+    let runtime = mock_logs::runtime()?;
 
     application().with_assets(StellaAssets).run(move |cx| {
         init(cx);
@@ -74,7 +67,10 @@ fn main() -> gpui_kit::Result<()> {
             }),
             ..Default::default()
         };
-        open_window(options, cx, move |_, cx| cx.new(|_| Shell::new(state))).detach_and_log_err(cx);
+        open_window(options, cx, move |_, cx| {
+            cx.new(|_| Shell::new(state, move || mock_logs::subscribe(runtime.handle())))
+        })
+        .detach_and_log_err(cx);
     });
     Ok(())
 }

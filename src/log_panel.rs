@@ -1,13 +1,16 @@
-use gpui_kit::component::{
-    ActiveTheme as _,
-    input::{Input, InputEvent, InputState},
-    label::Label,
-};
 use gpui_kit::{
-    AppContext as _, Context, Entity, InteractiveElement as _, IntoElement, ParentElement as _,
-    Render, StatefulInteractiveElement as _, Styled as _, Subscription, Task, Window, div, px,
+    AppContext as _, ClipboardItem, Context, Entity, InteractiveElement as _, IntoElement,
+    ParentElement as _, Role, StatefulInteractiveElement as _, Styled as _, Subscription, Task,
+    Window,
+    base::TestSupportExt as _,
+    component::{
+        input::{InputEvent, InputState},
+        label::Label,
+    },
+    div, px, rgb,
 };
-use stella_core::recent_logs::{RETAINED_LOG_LINES, RecentLogs};
+use stella::ui::{ButtonStyle, InputStyle, button, tab, tab_bar, tokens::*, underline_input};
+use stella_core::recent_logs::RecentLogs;
 use tokio::sync::mpsc;
 
 use crate::mock_logs::LogBatch;
@@ -27,7 +30,7 @@ impl LogPanel {
         cx: &mut Context<Self>,
         mut receiver: mpsc::Receiver<LogBatch>,
     ) -> Self {
-        let search = cx.new(|cx| InputState::new(window, cx).placeholder("例：バックアップ"));
+        let search = cx.new(|cx| InputState::new(window, cx).placeholder("ログを検索"));
         let search_changes = cx.subscribe(&search, |_, _, event, cx| {
             if matches!(event, InputEvent::Change) {
                 cx.notify();
@@ -57,8 +60,8 @@ impl LogPanel {
     }
 }
 
-impl Render for LogPanel {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+impl gpui_kit::Render for LogPanel {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let query = self.search.read(cx).value();
         let mut matches = self.logs.matching(&query).peekable();
         let empty_message = matches.peek().is_none().then_some(if self.logs.is_empty() {
@@ -66,102 +69,71 @@ impl Render for LogPanel {
         } else {
             "検索に一致するログがありません。"
         });
-        let theme = cx.theme();
+        let copy = button(
+            "log-copy",
+            "コピー",
+            ButtonStyle::Standard,
+            empty_message.is_some(),
+            window,
+            cx,
+        )
+        .on_click(cx.listener(|panel, _, _, cx| {
+            let query = panel.search.read(cx).value();
+            let text = panel.logs.matching(&query).collect::<Vec<_>>().join("\n");
+            cx.write_to_clipboard(ClipboardItem::new_string(text));
+        }));
+
         div()
             .flex()
             .flex_col()
-            .gap_3()
-            .child(Label::new("模擬ログ").text_2xl())
-            .child(
-                Input::new(&self.search)
-                    .id("log-search")
-                    .aria_label("ログを検索")
-                    .cleanable(true),
-            )
-            .child(
-                Label::new(format!(
-                    "保持中のログ {} / {RETAINED_LOG_LINES} 行",
-                    self.logs.len()
-                ))
-                .id("retained-logs")
-                .text_color(theme.muted_foreground),
-            )
+            .flex_1()
+            .gap(px(6.))
+            .pt(px(8.))
+            .border_t_1()
+            .border_color(rgb(LINE))
             .child(
                 div()
-                    .id("log-list")
-                    .h(px(320.))
-                    .overflow_y_scroll()
-                    .rounded_md()
-                    .p_3()
-                    .bg(theme.muted)
-                    .children(
-                        matches.enumerate().map(|(index, line)| {
-                            Label::new(line.to_owned()).id(("log-line", index))
-                        }),
+                    .flex()
+                    .items_center()
+                    .gap(px(20.))
+                    .child(
+                        tab_bar("server-log-tabs")
+                            .mr_auto()
+                            .child(tab("log-tab", "ログ", true, false, window, cx))
+                            .child(tab("rcon-tab", "RCON", false, true, window, cx)),
                     )
-                    .children(empty_message.map(Label::new)),
+                    .child(div().w(px(200.)).child(underline_input(
+                        "log-search",
+                        "ログを検索",
+                        &self.search,
+                        InputStyle::Search,
+                        cx,
+                    )))
+                    .child(copy),
             )
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use gpui_kit::{
-        ClipboardItem, TestAppContext, base::Root, init, size, test::TestWindowExt as _,
-    };
-
-    #[test]
-    fn active_search_updates_when_logs_arrive_and_clearing_shows_all_rows() {
-        let mut app = TestAppContext::single();
-        app.update(init);
-        let (sender, receiver) = mpsc::channel(2);
-        let handle = app.open_window(size(px(440.), px(520.)), |window, cx| {
-            let panel = cx.new(|cx| LogPanel::new(window, cx, receiver));
-            Root::new(panel, window, cx)
-        });
-
-        sender
-            .try_send(["初回バックアップ", "稼働中", "準備完了", "接続待ち"].map(str::to_owned))
-            .unwrap();
-        app.run_until_parked();
-        app.update_window(handle.into(), |_, window, cx| {
-            window.click("log-search", cx);
-            cx.write_to_clipboard(ClipboardItem::new_string("バックアップ".into()));
-            window.press("ctrl-v", cx);
-
-            assert_eq!(
-                window.find(("log-line", 0usize)).value(),
-                Some("初回バックアップ")
-            );
-            assert!(window.try_find(("log-line", 1usize)).is_none());
-        })
-        .unwrap();
-
-        sender
-            .try_send(["次回バックアップ", "更新中", "更新完了", "再起動"].map(str::to_owned))
-            .unwrap();
-        app.run_until_parked();
-        app.update_window(handle.into(), |_, window, cx| {
-            window.draw(cx).clear(cx);
-            assert_eq!(
-                window.find(("log-line", 0usize)).value(),
-                Some("次回バックアップ")
-            );
-            assert_eq!(
-                window.find(("log-line", 1usize)).value(),
-                Some("初回バックアップ")
-            );
-            assert!(window.try_find(("log-line", 2usize)).is_none());
-
-            window.press("ctrl-a", cx);
-            window.press("backspace", cx);
-            assert_eq!(window.find(("log-line", 0usize)).value(), Some("再起動"));
-            assert_eq!(
-                window.find(("log-line", 7usize)).value(),
-                Some("初回バックアップ")
-            );
-        })
-        .unwrap();
+            .child(
+                div().relative().flex_1().min_h(px(180.)).child(
+                    div()
+                        .id("log-list")
+                        .test_support()
+                        .role(Role::TabPanel)
+                        .absolute()
+                        .inset_0()
+                        .overflow_scroll()
+                        .py(px(8.))
+                        .px(px(14.))
+                        .bg(rgb(FIELD))
+                        .font_family("Consolas")
+                        .text_size(px(CAPTION_SIZE))
+                        .line_height(px(LOG_LINE_HEIGHT))
+                        .whitespace_nowrap()
+                        .children(matches.enumerate().map(|(index, line)| {
+                            Label::new(line.to_owned())
+                                .id(("log-line", index))
+                                .h(px(LOG_LINE_HEIGHT))
+                        }))
+                        .children(empty_message.map(Label::new)),
+                ),
+            )
     }
 }

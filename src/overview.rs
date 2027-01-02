@@ -66,7 +66,7 @@ pub fn dome_layout(servers: &[Server]) -> Vec<Dome<'_>> {
         .collect()
 }
 
-fn dome_svg_path(server: &Server, radius: f32) -> String {
+pub fn dome_svg_path(server: &Server, radius: f32) -> String {
     let map = match &server.map {
         Map::TheIsland => "the-island",
         Map::Ragnarok => "ragnarok",
@@ -112,6 +112,7 @@ mod tests {
             folder_gb: None,
             location: Default::default(),
             favorite,
+            settings: Default::default(),
         }
     }
 

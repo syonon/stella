@@ -1,9 +1,26 @@
 use std::time::Duration;
-use tokio::{sync::mpsc, time::MissedTickBehavior};
+use tokio::{
+    runtime::{Builder, Handle, Runtime},
+    sync::mpsc,
+    time::MissedTickBehavior,
+};
 
 pub const LOG_BATCH_INTERVAL: Duration = Duration::from_millis(250);
 pub const LOG_BATCH_SIZE: usize = 4;
 pub type LogBatch = [String; LOG_BATCH_SIZE];
+
+pub fn runtime() -> std::io::Result<Runtime> {
+    Builder::new_multi_thread()
+        .worker_threads(1)
+        .enable_time()
+        .build()
+}
+
+pub fn subscribe(runtime: &Handle) -> mpsc::Receiver<LogBatch> {
+    let (sender, receiver) = mpsc::channel(4);
+    runtime.spawn(produce_mock_logs(sender, LOG_BATCH_INTERVAL));
+    receiver
+}
 
 pub async fn produce_mock_logs(sender: mpsc::Sender<LogBatch>, interval: Duration) {
     let mut ticker = tokio::time::interval(interval);
