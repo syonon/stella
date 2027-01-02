@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+git diff --cached --check
+exec powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File scripts/hooks/check-index.ps1
