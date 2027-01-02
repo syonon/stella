@@ -20,7 +20,14 @@
 
 ## 初版の構成
 
-Cargo パッケージは 1 つとする。`src/lib.rs` に GUI から独立した処理を置き、`src/main.rs` で画面と実行環境を組み立てる。構成図の矢印は処理の呼び出しを表す。
+Cargo ワークスペースを 2 パッケージに分ける。配布する実行ファイルは引き続き `stella.exe` だけ。
+
+- [stella-core](../crates/stella-core/src/lib.rs) は標準ライブラリだけで設定値を検証し、ログの保持と検索を行う。設定は `ServerSettings::from_input` で生成し、画面からは読み取り専用のメソッドで参照する。
+- [stella](../src/main.rs) は GPUI の画面と Tokio の実行環境を組み立てる。模擬ログを生成し、受信した行を Core の `RecentLogs` に渡す。
+
+[依存関係のテスト](../tests/architecture.rs)は Core の開発用・ビルド用を含む依存の追加を検出する。Phase 1 で設定辞書を TOML に移行するときは、アプリ側でデコードして Core に値を渡す。Core に依存を追加する場合はテストで許可する範囲も見直す。
+
+次の図は初版で予定している処理の呼び出し関係を示す。
 
 ```mermaid
 flowchart TD

@@ -6793,8 +6793,13 @@ dependencies = [
  "gpui-kit",
  "serde",
  "serde_json",
+ "stella-core",
  "tokio",
 ]
+
+[[package]]
+name = "stella-core"
+version = "0.1.0"
 
 [[package]]
 name = "str_indices"

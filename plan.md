@@ -8,7 +8,7 @@ Windows 版の初版では、同じ PC 上で複数の ARK: Survival Ascended（
 
 ### Phase 0　開発基盤と技術検証
 
-- [x] GUI と独立した処理を `src/lib.rs` に置き、`src/main.rs` で画面と Tokio を組み立てる。
+- [x] GUI と独立した処理をライブラリ（現在は `crates/stella-core`）に置き、`src/main.rs` で画面と Tokio を組み立てる。
 - [x] 配布用ビルドで設定辞書の読み込み、アイコン描画、フォルダー選択を試し、必要な再配布物を記録する。
 - [x] [採用前の検証](docs/architecture.md#採用前の検証)の項目 1、2 の結果を基に、GPUI Kit を採用するか決める。
 

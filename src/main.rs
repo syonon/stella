@@ -1,4 +1,5 @@
 mod log_panel;
+mod mock_logs;
 mod prototype_assets;
 
 use std::path::PathBuf;
@@ -17,11 +18,9 @@ use gpui_kit::{
     assets::IconName, div, img, init, open_window, px, size,
 };
 use log_panel::LogPanel;
+use mock_logs::{LOG_BATCH_INTERVAL, LogBatch, produce_mock_logs};
 use prototype_assets::{ISLAND_DOME, PrototypeAssets, SettingsDictionary};
-use stella::{
-    ServerSettings, SettingsError,
-    mock_logs::{LOG_BATCH_INTERVAL, LogBatch, produce_mock_logs},
-};
+use stella_core::{ServerSettings, SettingsError};
 use tokio::sync::mpsc;
 
 const LOG_CHANNEL_CAPACITY: usize = 16;
@@ -95,7 +94,13 @@ impl Render for SettingsForm {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let saved = self.saved.as_ref().map_or_else(
             || "まだ保存されていません。".to_owned(),
-            |settings| format!("{}（ポート {}）", settings.session_name, settings.game_port),
+            |settings| {
+                format!(
+                    "{}（ポート {}）",
+                    settings.session_name(),
+                    settings.game_port()
+                )
+            },
         );
         let error = self.error.as_ref().map(|error| match error {
             SettingsError::EmptySessionName => "セッション名を入力してください。",

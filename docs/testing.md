@@ -8,7 +8,7 @@ Windows x64 の標準ランナーは `cargo test --locked` とする。Rust 標�
 | --- | --- |
 | [cargo-nextest](https://nexte.st/docs/running/) | 標準ランナーは `cargo test` とする。Windows 上で試作のテストを両方のランナーで実行できた。プロセス単位の隔離や分割実行を必要とするテストが増えたら再検討する。 |
 | [cargo-mutants](https://mutants.rs/) | 現時点では採用を見送る。ログ保持の条件を反転し、検索の結果を空にする変更を別々に試し、既存テストがどちらも検出した。変異ごとにビルドとテストが必要なので、境界条件の多い処理が増え、テストの抜けを調べる必要が出たら再検討する。 |
-| [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov) | ローカルで採用する。Windows で設定検証とログ処理の HTML レポートを生成できた。ライブラリの分岐を変更したレビューで `cargo llvm-cov --locked --lib --html` を実行して、未実行の行を確認する。必要に応じて `rustup component add llvm-tools-preview` で計測用のツールを追加する。CI にカバレッジの閾値は設けない。 |
+| [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov) | ローカルで採用する。Windows で設定検証とログ処理の HTML レポートを生成できた。ライブラリの分岐を変更したレビューで `cargo llvm-cov --locked -p stella-core --html` を実行して、未実行の行を確認する。必要に応じて `rustup component add llvm-tools-preview` で計測用のツールを追加する。CI にカバレッジの閾値は設けない。 |
 
 ## Windows CI
 
@@ -27,7 +27,9 @@ Windows x64 の標準ランナーは `cargo test --locked` とする。Rust 標�
 
 ## 自動テストの対象
 
-- lib の単体テストで設定値の境界、ログの保持上限、検索中の到着と解除後の表示順を確認する。
+- `stella-core` で設定値の境界、ログの保持上限、検索中の到着と解除後の表示順を確認する。`compile_fail` テストでは外部からの設定の直接生成とセッション名の書き換えがコンパイルに失敗することを確認する。
+- [依存関係のテスト](../tests/architecture.rs)は `cargo metadata` で Core への依存追加を検出する。このテストはアプリ側にあるため、Core だけのテストでは実行されない。
+- [Clippy の設定](../clippy.toml)に列挙したファイル操作とプロセス起動を両パッケージで禁止する。`unwrap`、`expect`、`panic!` はテスト内でのみ許可する。禁止 API の検査は列挙した呼び出しに限る。
 - Tokio のテストは送信内容と受信側を閉じたときの終了を確認する。待つ対象はメッセージやタスクの終了とし、タイムアウトを設ける。
 - GPUI Kit のテストは貼り付けと Enter、保存ボタン、ログの受信と検索結果を確認する。ログはテストからチャネルへ送り、実時間の生成間隔に依存させない。
 
