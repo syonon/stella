@@ -17,6 +17,8 @@ tokio = { version = "1", features = ["rt-multi-thread", "sync", "time"] }
 
 [dev-dependencies]
 gpui-kit = { version = "1.2.0", features = ["test-support"] }
+proc-macro2 = "1"
+toml = { version = "1", default-features = false, features = ["parse", "serde", "std"] }
 
 [lints]
 workspace = true
@@ -26,6 +28,9 @@ unsafe_code = "forbid"
 unused_must_use = "deny"
 
 [workspace.lints.clippy]
+allow_attributes = "forbid"
+allow_attributes_without_reason = "forbid"
+ignore_without_reason = "forbid"
 dbg_macro = "deny"
 disallowed_methods = "deny"
 expect_used = "deny"

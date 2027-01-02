@@ -6791,10 +6791,12 @@ name = "stella"
 version = "0.1.0"
 dependencies = [
  "gpui-kit",
+ "proc-macro2",
  "serde",
  "serde_json",
  "stella-core",
  "tokio",
+ "toml 1.2.3+spec-1.1.0",
 ]
 
 [[package]]
